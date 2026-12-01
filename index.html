@@ -1,0 +1,924 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#1a0010">
+<title>pnglive — your PNGTuber, on every device</title>
+<style>
+:root{
+  --bg:#1a0010;--bg2:#24001a;--pink:#ff66c4;--pink2:#ffa6e2;--plum:#62274f;--plum2:#3a0f2c;
+  --coral:#ff5a52;--ink:#2a0019;--dash:#5b2048;--g:#1fd36a;--a:#f2b630;--r:#ff4d57;
+  --fs:'Bricolage Grotesque',ui-sans-serif,system-ui,-apple-system,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;
+}
+*{box-sizing:border-box;margin:0}
+html,body{height:100%}
+body{background:var(--bg);color:#fff;font-family:var(--fs);-webkit-font-smoothing:antialiased;overflow-x:hidden}
+[hidden]{display:none!important}
+button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;-webkit-tap-highlight-color:transparent}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--pink2);outline-offset:2px}
+svg{display:block}
+
+/* ---------- logo ---------- */
+.logo{display:inline-block;font-weight:800;letter-spacing:-.075em;line-height:1;white-space:nowrap;text-decoration:none;color:#fff}
+.logo .l{color:var(--pink);text-shadow:.04em .04em 0 #6a2a58;position:relative;margin-left:.02em}
+.logo .ii,.logo .vv{position:relative;display:inline-block}
+.logo .ii::before{content:"";position:absolute;width:.2em;height:.2em;border-radius:50%;background:var(--pink2);left:50%;top:.09em;transform:translateX(-52%)}
+.logo .vv::before{content:"";position:absolute;width:.34em;height:.19em;border:.075em solid var(--pink2);border-bottom:0;border-radius:.2em .2em 0 0;left:50%;top:.03em;transform:translateX(-30%)}
+
+/* ---------- landing ---------- */
+#landing{min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:32px}
+#landing .logo{font-size:clamp(76px,15.5vw,210px)}
+#landing .tagline{margin-top:.5em;font-size:clamp(19px,2.5vw,36px);letter-spacing:-.02em;font-weight:400}
+.btn-go{margin-top:clamp(40px,7vw,100px);background:linear-gradient(100deg,#ff6bc8,#ffa6e2);color:var(--ink);font-weight:800;letter-spacing:-.05em;font-size:clamp(26px,3.3vw,46px);padding:.42em 2.4em;border-radius:20px;transition:transform .15s}
+.btn-go:hover{transform:translateY(-2px) scale(1.02)}
+.skip{margin-top:clamp(24px,3vw,40px);font-size:clamp(15px,1.6vw,23px);letter-spacing:-.01em}
+.skip button{font-weight:800;text-decoration:underline;text-underline-offset:3px}
+
+/* ---------- editor ---------- */
+#editor{min-height:100vh;padding:clamp(18px,3.4vw,52px) clamp(18px,3.6vw,52px) 24px}
+.ed-grid{display:grid;max-width:1500px;margin:0 auto;gap:0 40px;grid-template-columns:minmax(330px,440px) 1fr;grid-template-areas:"brand preview" "slots preview"}
+.brand{grid-area:brand;display:flex;align-items:baseline;gap:18px;padding-bottom:clamp(16px,min(3.4vw,5vh),52px);flex-wrap:wrap}
+.brand .logo{font-size:clamp(46px,5.6vw,80px)}
+.brand .tag{font-size:clamp(15px,1.6vw,22px);letter-spacing:-.02em}
+#slots{grid-area:slots;display:flex;flex-direction:column;gap:clamp(18px,min(2.6vw,3.6vh),36px)}
+.col-right{min-width:0;grid-area:preview;justify-self:end;width:min(100%,570px);padding-top:clamp(0px,4.2vw,56px)}
+
+.slot{--sq:clamp(118px,min(13.4vw,20.5vh),192px);display:grid;grid-template-columns:var(--sq) 1fr;gap:clamp(12px,1.4vw,20px)}
+.drop{position:relative;width:var(--sq);height:var(--sq);border:4px dashed var(--dash);border-radius:28px;display:grid;place-items:center;color:var(--pink2);transition:border-color .15s,background .15s;overflow:hidden}
+.drop:hover,.drop.over{border-color:var(--pink);background:rgba(255,102,196,.07)}
+.drop .plus svg{width:42px;height:42px}
+.drop img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;padding:12px}
+.slot.has .drop{border-style:solid;border-color:var(--plum)}
+.slot.has .plus{display:none}
+.si{display:flex;flex-direction:column;justify-content:space-between;gap:8px;min-width:0}
+.si h2{font-size:clamp(2.5rem,3.7vw,3.4rem);font-weight:800;letter-spacing:-.075em;line-height:.95}
+.si p{font-size:clamp(1.05rem,1.45vw,1.35rem);letter-spacing:-.05em;margin-top:2px}
+.sb{display:flex;flex-direction:column;gap:10px;align-items:flex-start}
+.sb .row{display:flex;gap:8px;align-items:center}
+.btn{height:42px;padding:0 16px;border-radius:12px;font-weight:700;letter-spacing:-.06em;font-size:1.02rem;transition:filter .15s,transform .1s;white-space:nowrap}
+.btn:hover{filter:brightness(1.08)}.btn:active{transform:scale(.97)}
+.btn.pink{background:var(--pink);color:var(--plum2)}
+.btn.coral{background:var(--coral);color:#4a0a0a}
+.btn[disabled]{opacity:.35;cursor:not-allowed}
+.altchip{position:relative;width:42px;height:42px;border-radius:12px;border:2px solid var(--plum);background:#12000b}
+.altchip img{width:100%;height:100%;object-fit:contain;padding:3px}
+.altchip button{position:absolute;right:-7px;top:-7px;width:20px;height:20px;border-radius:50%;background:var(--coral);color:#4a0a0a;display:grid;place-items:center}
+.altchip button svg{width:11px;height:11px}
+
+/* meter */
+.meter{position:relative;height:22px;margin-bottom:16px;touch-action:none;user-select:none}
+.track{display:flex;height:100%;border-radius:999px;overflow:hidden;background:#000}
+.seg{position:relative;height:100%}
+.seg.g{width:33%;background:#0e3322}.seg.a{width:42%;background:#473620}.seg.r{width:25%;background:#471e1e}
+.seg i{position:absolute;left:0;top:0;bottom:0;width:0;transition:none}
+.seg.g i{background:var(--g)}.seg.a i{background:var(--a)}.seg.r i{background:var(--r)}
+.dot{position:absolute;top:50%;width:34px;height:34px;transform:translate(-50%,-50%);cursor:ew-resize;border-radius:50%}
+.dot::after{content:"";position:absolute;inset:7px;border-radius:50%;background:#00d060;box-shadow:0 0 0 3px var(--bg);transition:box-shadow .15s}
+.dot.hot::after{box-shadow:0 0 0 3px var(--bg),0 0 14px 4px rgba(0,208,96,.7)}
+
+/* preview */
+.preview{position:relative;border:5px solid var(--pink);border-radius:28px;aspect-ratio:.95;overflow:hidden;background:var(--bg)}
+.pv-head{position:absolute;z-index:3;left:0;right:0;top:0;display:flex;align-items:flex-start;justify-content:space-between;padding:20px 22px 0 28px;pointer-events:none}
+.pv-head h3{font-size:clamp(1.8rem,2.6vw,2.4rem);font-weight:800;letter-spacing:-.07em;line-height:1}
+.pv-tools{display:flex;gap:8px;align-items:center;pointer-events:auto}
+.pill{font-size:.85rem;letter-spacing:-.03em;padding:6px 11px;border-radius:999px;background:var(--plum2);color:var(--pink2);font-weight:600;margin-right:2px}
+.ibtn{width:40px;height:40px;border-radius:12px;background:var(--plum2);display:grid;place-items:center;color:var(--pink2);transition:background .15s}
+.ibtn:hover{background:var(--plum)}
+.ibtn.on{background:var(--coral);color:#4a0a0a}
+.ibtn svg{width:21px;height:21px}
+#pvStage{position:absolute;inset:64px 18px 18px}
+.av-stage{position:absolute;inset:0;transform-origin:50% 100%;will-change:transform}
+.av-stage img{position:absolute;left:0;top:0;width:100%;height:100%;object-fit:contain;object-position:50% 100%;opacity:0;user-select:none;-webkit-user-drag:none;pointer-events:none}
+.pv-empty{position:absolute;inset:0;display:grid;place-items:center;text-align:center;padding:30px;color:var(--pink2);font-size:1.15rem;letter-spacing:-.03em;opacity:.8}
+.mic-chip{position:absolute;z-index:3;left:50%;bottom:16px;transform:translateX(-50%);background:var(--pink);color:var(--plum2);font-weight:700;letter-spacing:-.04em;padding:10px 18px;border-radius:999px;display:flex;gap:8px;align-items:center}
+.mic-chip svg{width:18px;height:18px}
+.actions{display:flex;gap:12px;margin-top:14px;min-width:0}
+.btn-big{height:48px;border-radius:14px;font-weight:700;font-size:1.2rem;letter-spacing:-.065em;transition:filter .15s,transform .1s;padding:0 12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.btn-big:hover{filter:brightness(1.1)}.btn-big:active{transform:scale(.98)}
+.btn-big.pink{flex:1.6;min-width:0;background:var(--pink);color:var(--plum2)}
+.btn-big.plum{flex:1;min-width:0;background:var(--plum);color:#ffd7f0}
+.btn-big.plum.linked{background:#2d6b4a;color:#d9ffe9}
+
+@media (max-width:900px){
+  .ed-grid{grid-template-columns:1fr;grid-template-areas:"brand" "preview" "slots";gap:0}
+  .col-right{justify-self:stretch;width:100%;padding-top:0;margin-bottom:34px}
+  .preview{aspect-ratio:1/1.02}
+  .slot{--sq:clamp(118px,33vw,170px)}
+  .btn-big{font-size:1.02rem}
+}
+
+/* ---------- modal / drawer / toast ---------- */
+.scrim{position:fixed;inset:0;z-index:50;background:rgba(10,0,6,.74);display:grid;place-items:center;padding:16px;overflow:auto}
+.card{width:min(580px,100%);background:var(--bg2);border:2px solid var(--plum);border-radius:26px;padding:clamp(20px,3vw,30px);max-height:92vh;overflow:auto}
+.card h3{font-size:2rem;font-weight:800;letter-spacing:-.07em;line-height:1;margin-bottom:6px}
+.card .sub{letter-spacing:-.02em;opacity:.85;margin-bottom:18px;line-height:1.35}
+.card .x{float:right;width:36px;height:36px;border-radius:10px;background:var(--plum2);display:grid;place-items:center;color:var(--pink2)}
+.card .x svg{width:16px;height:16px}
+.linkrow{display:flex;gap:8px;margin:8px 0}
+.linkrow input{flex:1;min-width:0;height:46px;border-radius:12px;border:2px solid var(--plum);background:#12000b;color:#fff;padding:0 12px;font:inherit;font-size:.9rem}
+.meta{font-size:.88rem;opacity:.75;margin:4px 0 14px;letter-spacing:-.01em;line-height:1.35}
+.warn{background:rgba(255,90,82,.13);border:1px solid var(--coral);color:#ffd2cf;border-radius:12px;padding:10px 12px;font-size:.9rem;margin:10px 0;line-height:1.35}
+.how{margin-top:14px;display:grid;gap:10px}
+.how div{background:#12000b;border-radius:14px;padding:12px 14px;font-size:.92rem;line-height:1.4;letter-spacing:-.01em}
+.how b{display:block;color:var(--pink2);letter-spacing:-.03em;margin-bottom:2px}
+.field{display:flex;align-items:center;gap:10px;margin:12px 0;font-size:.95rem;letter-spacing:-.02em}
+.field>span:first-child{min-width:112px}
+
+.drawer-wrap{position:fixed;inset:0;z-index:40;display:flex;justify-content:flex-end;background:rgba(10,0,6,.55)}
+.drawer{width:min(430px,100%);height:100%;overflow:auto;background:var(--bg2);border-left:2px solid var(--plum);padding:22px 22px 60px;animation:slide .2s ease-out}
+@keyframes slide{from{transform:translateX(40px);opacity:0}to{transform:none;opacity:1}}
+.drawer h3{font-size:2rem;font-weight:800;letter-spacing:-.07em}
+.drawer h4{font-size:1.25rem;letter-spacing:-.05em;margin:26px 0 8px;color:var(--pink2)}
+.drawer label.row,.drawer .row2{display:flex;align-items:center;gap:10px;margin:11px 0;font-size:.95rem;letter-spacing:-.02em}
+.drawer label.row>span:first-child{min-width:118px}
+.drawer input[type=range]{flex:1;accent-color:var(--pink);min-width:0}
+.drawer output{min-width:44px;text-align:right;font-size:.85rem;opacity:.8}
+select,.drawer input[type=text]{flex:1;min-width:0;height:40px;border-radius:10px;border:2px solid var(--plum);background:#12000b;color:#fff;padding:0 10px;font:inherit;font-size:.92rem}
+.seg2{display:flex;background:#12000b;border-radius:12px;padding:4px;gap:4px;margin:8px 0}
+.seg2 button{flex:1;height:38px;border-radius:9px;font-weight:700;letter-spacing:-.04em;color:var(--pink2)}
+.seg2 button.on{background:var(--pink);color:var(--plum2)}
+.chk{display:flex;gap:10px;align-items:flex-start;font-size:.93rem;margin:10px 0;line-height:1.3;letter-spacing:-.02em}
+.chk input{margin-top:2px;accent-color:var(--pink);width:18px;height:18px;flex:none}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
+.chip{font-size:.82rem;padding:5px 10px;border-radius:999px;background:#12000b;color:#c9a;display:flex;gap:6px;align-items:center}
+.chip::before{content:"";width:8px;height:8px;border-radius:50%;background:#5b2048}
+.chip.ok{color:#d9ffe9}.chip.ok::before{background:var(--g)}
+.drawer .btn{height:38px;margin:4px 6px 4px 0}
+.drawer a{color:var(--pink2)}
+.note{font-size:.85rem;opacity:.72;line-height:1.4;margin:6px 0}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);z-index:80;background:var(--pink);color:var(--plum2);font-weight:700;letter-spacing:-.03em;padding:11px 18px;border-radius:14px;max-width:90vw;box-shadow:0 8px 30px rgba(0,0,0,.45)}
+.steps{display:flex;gap:6px;margin:14px 0 4px}
+.steps i{flex:1;height:5px;border-radius:5px;background:var(--plum)}
+.steps i.on{background:var(--pink)}
+
+/* ---------- overlay / remote ---------- */
+html.overlay,html.overlay body{background:transparent!important;overflow:hidden;height:100%}
+html.overlay #pvStage{inset:2% 2% 0 2%}
+#remote{min-height:100vh;display:grid;place-items:center;padding:24px;text-align:center}
+#remote .big{width:min(78vw,320px);aspect-ratio:1;border-radius:50%;background:var(--pink);color:var(--plum2);display:grid;place-items:center;font-size:2rem;font-weight:800;letter-spacing:-.06em;box-shadow:0 0 0 10px var(--plum2)}
+#remote .big.muted{background:var(--coral);color:#4a0a0a}
+#remote p{margin-top:22px;letter-spacing:-.02em;opacity:.85}
+.av-tag{position:absolute;left:0;right:0;bottom:0;text-align:center;font-weight:800;letter-spacing:-.04em;font-size:clamp(14px,3.4vh,30px);color:#fff;text-shadow:0 2px 0 #000,0 0 10px rgba(0,0,0,.6);pointer-events:none;display:none;padding:4px}
+.pv-hint{position:absolute;left:50%;top:60px;transform:translateX(-50%);background:var(--plum2);color:var(--pink2);padding:8px 16px;border-radius:999px;font-weight:600;letter-spacing:-.03em;pointer-events:none;z-index:3;white-space:nowrap;max-width:92%;overflow:hidden;text-overflow:ellipsis}
+body.ptt .preview{touch-action:none;user-select:none;-webkit-user-select:none}
+.exprs{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.cx{display:inline-flex;background:var(--plum2);border-radius:12px;overflow:hidden;color:#ffd7f0}
+.cx.on{background:var(--pink);color:var(--plum2)}
+.cxm{padding:0 6px 0 14px;height:40px;font-weight:700;letter-spacing:-.04em}
+.cxm kbd{font:inherit;opacity:.55;font-size:.75rem;margin-left:4px}
+.cxe{width:36px;height:40px;display:grid;place-items:center;opacity:.7}
+.cxe svg{width:16px;height:16px}
+.cx.add{padding:0 14px;height:40px;font-weight:700;color:var(--pink2);border:2px dashed var(--dash);background:none;border-radius:12px}
+.exrow{display:grid;grid-template-columns:auto 1fr auto 1fr;gap:10px;align-items:center;margin:14px 0}
+.exrow small{opacity:.7}
+.drop.exd{width:96px;height:96px;border-radius:20px}
+.drop.exd .plus svg{width:30px;height:30px}
+.stagefs{position:fixed;inset:0;z-index:90}
+.stagefs .sg{position:absolute;inset:3% 3% 0 3%}
+.stagefs .sx{position:absolute;top:calc(12px + env(safe-area-inset-top));right:12px;width:42px;height:42px;border-radius:50%;background:rgba(0,0,0,.35);color:#fff;display:grid;place-items:center;opacity:.5}
+.stagefs .sx svg{width:18px;height:18px}
+.rx{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin-top:26px;max-width:420px}
+.rxb{padding:12px 18px;border-radius:14px;background:var(--plum);color:#ffd7f0;font-weight:700;letter-spacing:-.04em}
+.rxb.on{background:var(--pink);color:var(--plum2)}
+.drawer input[type=color]{width:46px;height:34px;border:2px solid var(--plum);border-radius:8px;background:#12000b;padding:2px}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<input type="file" id="file" accept="image/*" hidden>
+
+<script>
+/*
+  pnglive — single-file PNGTuber studio. No build step, no dependencies.
+  Modes (same file):  editor  |  overlay (?o=ID or #d=DATA)  |  remote (?mode=remote)
+  Built by alijahpatton.
+*/
+(function(){
+'use strict';
+var D=document;
+function $(s,r){return (r||D).querySelector(s);}
+function $$(s,r){return Array.prototype.slice.call((r||D).querySelectorAll(s));}
+function clamp(v,a,b){return v<a?a:(v>b?b:v);}
+function rid(n){var a=new Uint8Array(n),s='',c='abcdefghijklmnopqrstuvwxyz0123456789';crypto.getRandomValues(a);for(var i=0;i<n;i++)s+=c.charAt(a[i]%36);return s;}
+function strip(u){return String(u||'').replace(/\/+$/,'');}
+function esc(s){return String(s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});}
+var Q=new URLSearchParams(location.search);
+var MODE=Q.get('mode')||((Q.has('o')||/^#d=/.test(location.hash))?'overlay':'editor');
+
+var ICON={
+ stage:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>',
+ edit:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4L19 9l-4-4L4 16z"/></svg>',
+ plus:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M12 4v16M4 12h16"/></svg>',
+ x:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>',
+ mic:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a3 3 0 0 0-3 3v6a3 3 0 0 0 6 0V6a3 3 0 0 0-3-3z"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>',
+ micoff:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a3 3 0 0 0-3 3v6a3 3 0 0 0 6 0V6a3 3 0 0 0-3-3z"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/><path d="M3 3l18 18" stroke-width="2.8"/></svg>',
+ tune:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 7h9M19 7h1M4 17h1M11 17h9"/><circle cx="16" cy="7" r="2.4"/><circle cx="8" cy="17" r="2.4"/></svg>'
+};
+var LOGO='<span class="logo" aria-label="pnglive"><span class="w">png</span><span class="l">l<span class="ii">&#305;</span><span class="vv">v</span>e</span></span>';
+
+/* =====================  storage  ===================== */
+var Store={db:null,
+ open:function(){return new Promise(function(res){try{var r=indexedDB.open('pnglive',1);r.onupgradeneeded=function(){r.result.createObjectStore('kv');};r.onsuccess=function(){Store.db=r.result;res();};r.onerror=function(){res();};}catch(e){res();}});},
+ get:function(k){return new Promise(function(res){
+   if(!Store.db){try{res(JSON.parse(localStorage.getItem('pl.'+k)));}catch(e){res(null);}return;}
+   try{var q=Store.db.transaction('kv').objectStore('kv').get(k);q.onsuccess=function(){res(q.result||null);};q.onerror=function(){res(null);};}catch(e){res(null);}});},
+ set:function(k,v){return new Promise(function(res){
+   if(!Store.db){try{localStorage.setItem('pl.'+k,JSON.stringify(v));}catch(e){}res();return;}
+   try{var t=Store.db.transaction('kv','readwrite');t.objectStore('kv').put(v,k);t.oncomplete=function(){res();};t.onerror=function(){res();};}catch(e){res();}});}
+};
+
+/* =====================  config  ===================== */
+var DEF={v:1,room:'',images:{idle:'',speaking:'',muted:''},alts:{idle:'',speaking:'',muted:''},
+ threshold:.12,hang:220,source:'mic',motion:'bounce',intensity:60,scale:100,bg:'transparent',flip:false,breathe:true,
+ micId:'',publish:false,relay:'',linkSize:256,discord:null,
+ expr:[],sleepAfter:0,gain:100,glowOn:false,glow:'#ff66c4',nameTag:'',haptics:true,wake:true};
+function norm(c){
+  var o=JSON.parse(JSON.stringify(DEF));
+  if(c&&typeof c==='object'){for(var k in c){
+    if((k==='images'||k==='alts')&&c[k]){for(var s in c[k]){if(s in o[k])o[k][s]=String(c[k][s]||'');}}
+    else if(k==='expr'){if(Array.isArray(c[k]))o.expr=c[k].slice(0,9).map(function(e){return{id:String(e.id||rid(6)).slice(0,16),name:String(e.name||'expression').slice(0,20),image:String(e.image||''),alt:String(e.alt||'')};});}
+    else if(k in o)o[k]=c[k];
+  }}
+  return o;
+}
+function b64u(s){return btoa(s).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');}
+function unb64u(s){s=s.replace(/-/g,'+').replace(/_/g,'/');while(s.length%4)s+='=';return atob(s);}
+function asciiJSON(o){return JSON.stringify(o).replace(/[\u007f-￿]/g,function(c){return '\\u'+('0000'+c.charCodeAt(0).toString(16)).slice(-4);});}
+
+/* =====================  images  ===================== */
+function readFile(f){return new Promise(function(res,rej){var r=new FileReader();r.onload=function(){res(r.result);};r.onerror=rej;r.readAsDataURL(f);});}
+function loadImg(src){return new Promise(function(res,rej){var i=new Image();i.onload=function(){res(i);};i.onerror=rej;i.src=src;});}
+function resize(img,max,q){
+  var w=img.naturalWidth,h=img.naturalHeight,s=Math.min(1,max/Math.max(w,h));
+  var c=D.createElement('canvas');c.width=Math.max(1,Math.round(w*s));c.height=Math.max(1,Math.round(h*s));
+  c.getContext('2d').drawImage(img,0,0,c.width,c.height);
+  var out=c.toDataURL('image/webp',q);
+  if(out.indexOf('data:image/webp')!==0)out=c.toDataURL('image/png');
+  return out;
+}
+async function processFile(f,max){
+  if(!/^image\//.test(f.type))throw new Error('not an image');
+  var url=await readFile(f);
+  if(f.type==='image/gif'&&f.size<1500000)return url; /* keep animation */
+  return resize(await loadImg(url),max,.92);
+}
+async function shrinkAll(cfg,max,q){
+  var out=JSON.parse(JSON.stringify(cfg)),jobs=[];
+  ['images','alts'].forEach(function(g){['idle','speaking','muted'].forEach(function(k){
+    var u=out[g][k];if(!u||u.indexOf('data:image/gif')===0)return;
+    jobs.push(loadImg(u).then(function(im){out[g][k]=resize(im,max,q);}));
+  });});
+  (out.expr||[]).forEach(function(e){['image','alt'].forEach(function(f){var u=e[f];if(!u||u.indexOf('data:image/gif')===0)return;jobs.push(loadImg(u).then(function(im){e[f]=resize(im,max,q);}));});});
+  await Promise.all(jobs);return out;
+}
+
+/* =====================  avatar renderer (shared)  ===================== */
+function createAvatar(root){
+  var stage=D.createElement('div');stage.className='av-stage';root.appendChild(stage);
+  var tag=D.createElement('div');tag.className='av-tag';root.appendChild(tag);
+  var pool={},cfg=null,current=null,energy=0,lastKey='',popT=-1e9,blinkAt=0,blinkUntil=0,raf=0,lastAct=performance.now();
+  var st={speaking:false,muted:false,lv:0,expr:''};
+  function show(u){if(current===u)return;if(current&&pool[current])pool[current].style.opacity=0;if(pool[u])pool[u].style.opacity=1;current=u;}
+  function build(){
+    var want={};function add(u){if(u)want[u]=1;}
+    ['idle','speaking','muted'].forEach(function(s){add(cfg.images[s]);add(cfg.alts[s]);});
+    cfg.expr.forEach(function(e){add(e.image);add(e.alt);});
+    Object.keys(pool).forEach(function(u){if(!want[u]){pool[u].parentNode.removeChild(pool[u]);delete pool[u];if(current===u)current=null;}});
+    Object.keys(want).forEach(function(u){if(!pool[u]){var im=new Image();im.alt='';im.decoding='async';im.draggable=false;im.src=u;stage.appendChild(im);pool[u]=im;}});
+    tag.textContent=cfg.nameTag||'';tag.style.display=cfg.nameTag?'block':'none';stage.style.bottom=cfg.nameTag?'9%':'0';
+  }
+  function findExpr(id){for(var i=0;i<cfg.expr.length;i++)if(cfg.expr[i].id===id&&cfg.expr[i].image)return cfg.expr[i];return null;}
+  function sleepExpr(){for(var i=0;i<cfg.expr.length;i++)if(/^sleep/i.test(cfg.expr[i].name)&&cfg.expr[i].image)return cfg.expr[i];return null;}
+  function frame(now){
+    raf=requestAnimationFrame(frame);
+    if(!cfg)return;
+    var t=now/1000;
+    var state=st.muted?'muted':(st.speaking?'speaking':'idle');
+    if(st.speaking||st.expr)lastAct=now;
+    var ex=null;
+    if(!st.muted){if(st.expr)ex=findExpr(st.expr);else if(cfg.sleepAfter>0&&state==='idle'&&now-lastAct>cfg.sleepAfter*1000)ex=sleepExpr();}
+    var key=state+(ex?ex.id:'');if(key!==lastKey){lastKey=key;popT=now;}
+    var u=null,a=null,flap=false;
+    if(ex){u=ex.image;a=ex.alt;flap=state==='speaking';}
+    else{
+      var chain=state==='muted'?['muted','idle','speaking']:(state==='speaking'?['speaking','idle','muted']:['idle','speaking','muted']);
+      for(var i=0;i<3;i++){if(cfg.images[chain[i]]){u=cfg.images[chain[i]];a=cfg.alts[chain[i]];flap=state==='speaking'&&chain[i]==='speaking';break;}}
+    }
+    if(u){
+      if(a){
+        var alt=false;
+        if(flap)alt=(Math.floor(now/(230-120*st.lv))%2)===1;
+        else{if(now>blinkAt){blinkUntil=now+130;blinkAt=now+2400+Math.random()*3600;}alt=now<blinkUntil;}
+        show(alt?a:u);
+      }else show(u);
+    }
+    var target=state==='speaking'?clamp(.4+.6*st.lv,0,1):0;
+    energy+=(target-energy)*(target>energy?.35:.12);
+    var h=stage.clientHeight||300,I=cfg.intensity/100,e=energy*I,x=0,y=0,r=0,sx=1,sy=1;
+    switch(cfg.motion){
+      case 'bounce':y=-Math.abs(Math.sin(t*9))*h*.06*e;break;
+      case 'shake':r=Math.sin(t*34)*2.4*e;x=Math.sin(t*41)*h*.01*e;break;
+      case 'pulse':sx=sy=1+.07*e*(.5+.5*Math.sin(t*12));break;
+      case 'squash':var q=Math.sin(t*14);sy=1+.07*e*q;sx=1-.05*e*q;break;
+      case 'float':y=Math.sin(t*2)*h*.02*(.3+I);break;
+    }
+    if(cfg.breathe)sy+=.012*Math.sin(t*1.7)*(1-energy);
+    var pk=Math.max(0,1-(now-popT)/200);if(pk>0&&popT>0){sx+=.05*pk;sy+=.05*pk;}
+    var S=cfg.scale/100;
+    stage.style.transform='translate('+x.toFixed(2)+'px,'+y.toFixed(2)+'px) rotate('+r.toFixed(2)+'deg) scale('+(sx*S*(cfg.flip?-1:1)).toFixed(4)+','+(sy*S).toFixed(4)+')';
+    stage.style.filter=(cfg.glowOn&&(state==='speaking'||ex))?'drop-shadow(0 0 '+(10+26*energy).toFixed(1)+'px '+cfg.glow+')':'none';
+  }
+  raf=requestAnimationFrame(frame);
+  return{setConfig:function(c){cfg=c;build();},setInput:function(sp,mu,lv,ex){st.speaking=sp;st.muted=mu;st.lv=lv;st.expr=ex||'';},
+    destroy:function(){cancelAnimationFrame(raf);if(stage.parentNode)stage.parentNode.removeChild(stage);if(tag.parentNode)tag.parentNode.removeChild(tag);}};
+}
+
+/* =====================  audio  ===================== */
+function createMic(){
+  var ctx=null,an=null,gn=null,buf=null,stream=null,level=0,active=false,gainV=1;
+  function getGum(){
+    var md=navigator.mediaDevices;
+    if(md&&md.getUserMedia)return function(c){return md.getUserMedia(c);};
+    var old=navigator.getUserMedia||navigator.webkitGetUserMedia||navigator.mozGetUserMedia;
+    if(old)return function(c){return new Promise(function(res,rej){old.call(navigator,c,res,rej);});};
+    return null;
+  }
+  var api={
+    isActive:function(){return active;},
+    setGain:function(v){gainV=v;if(gn)gn.gain.value=v;},
+    start:async function(id){
+      api.stop();
+      var gum=getGum();
+      if(!gum){var er=new Error('no mic api');er.name=(window.isSecureContext===false)?'InsecureContext':'Unsupported';throw er;}
+      var AC=window.AudioContext||window.webkitAudioContext;
+      ctx=new AC();try{ctx.resume();}catch(x){} /* created inside the tap, before any await: iOS needs this */
+      var base={echoCancellation:false,noiseSuppression:true,autoGainControl:false},tries=[];
+      if(id){var a=Object.assign({},base);a.deviceId={exact:id};tries.push(a);}
+      tries.push(base);tries.push(true);
+      var err=null;stream=null;
+      for(var i=0;i<tries.length&&!stream;i++){
+        try{stream=await gum({audio:tries[i]});}
+        catch(e2){err=e2;if(e2&&(e2.name==='NotAllowedError'||e2.name==='SecurityError'||e2.name==='NotReadableError'))break;}
+      }
+      if(!stream){try{ctx.close();}catch(x){}ctx=null;throw err||new Error('no stream');}
+      var src=ctx.createMediaStreamSource(stream);gn=ctx.createGain();gn.gain.value=gainV;
+      an=ctx.createAnalyser();an.fftSize=1024;src.connect(gn);gn.connect(an);buf=new Float32Array(an.fftSize);active=true;
+    },
+    stop:function(){active=false;level=0;gn=null;if(stream){stream.getTracks().forEach(function(t){t.stop();});stream=null;}if(ctx){try{ctx.close();}catch(e){}ctx=null;}},
+    read:function(){
+      if(!active)return 0;
+      if(ctx&&ctx.state==='suspended')ctx.resume();
+      an.getFloatTimeDomainData(buf);var s=0;for(var i=0;i<buf.length;i++)s+=buf[i]*buf[i];
+      var db=20*Math.log10(Math.sqrt(s/buf.length)+1e-8),n=clamp((db+65)/55,0,1);
+      level+=(n-level)*(n>level?.6:.15);return level;
+    }
+  };
+  return api;
+}
+function createGate(){var last=-1e9;return{update:function(lv,th,hang,now){if(lv>th)last=now;return(now-last)<hang;}};}
+/* Worker-driven timer so detection + publishing keep running when the tab is in the background */
+function ticker(fn,ms){
+  try{var w=new Worker(URL.createObjectURL(new Blob(['setInterval(function(){postMessage(0)},'+ms+')'],{type:'text/javascript'})));w.onmessage=fn;return function(){w.terminate();};}
+  catch(e){var id=setInterval(fn,ms);return function(){clearInterval(id);};}
+}
+
+/* =====================  relay client  ===================== */
+function RelayClient(base,room,h){
+  var ws=null,closed=false,delay=800,timer=null;
+  function url(){return strip(base).replace(/^http/,'ws')+'/ws?room='+encodeURIComponent(room);}
+  function retry(){if(closed)return;clearTimeout(timer);timer=setTimeout(open,delay);delay=Math.min(delay*1.6,10000);}
+  function open(){
+    if(closed)return;
+    try{ws=new WebSocket(url());}catch(e){retry();return;}
+    ws.onopen=function(){delay=800;if(h.open)h.open();};
+    ws.onmessage=function(ev){try{var m=JSON.parse(ev.data);if(h.msg)h.msg(m);}catch(e){}};
+    ws.onclose=function(){if(h.close)h.close();retry();};
+    ws.onerror=function(){try{ws.close();}catch(e){}};
+  }
+  open();
+  return{send:function(m){if(ws&&ws.readyState===1)ws.send(JSON.stringify(m));},
+    close:function(){closed=true;clearTimeout(timer);try{ws.close();}catch(e){}},
+    isOpen:function(){return !!ws&&ws.readyState===1;}};
+}
+async function fetchJSON(u,opt,ms){
+  var ac=('AbortController' in window)?new AbortController():null,t=ac?setTimeout(function(){ac.abort();},ms||5000):0;
+  try{opt=opt||{};if(ac)opt.signal=ac.signal;var r=await fetch(u,opt);if(!r.ok)throw new Error('http '+r.status);return await r.json();}
+  finally{clearTimeout(t);}
+}
+
+/* =====================  toast  ===================== */
+var toastT;
+function toast(msg){var t=$('#toast');if(!t){t=D.createElement('div');t.id='toast';t.className='toast';D.body.appendChild(t);}t.textContent=msg;t.hidden=false;clearTimeout(toastT);toastT=setTimeout(function(){t.hidden=true;},3200);}
+
+/* =====================  wake lock  ===================== */
+var WAKE=false,wl=null;
+function keepAwake(on){
+  WAKE=on;if(!('wakeLock' in navigator))return;
+  if(!on){if(wl){try{wl.release();}catch(e){}wl=null;}return;}
+  if(wl)return;
+  navigator.wakeLock.request('screen').then(function(l){wl=l;l.addEventListener('release',function(){wl=null;});}).catch(function(){});
+}
+D.addEventListener('visibilitychange',function(){if(D.visibilityState==='visible'&&WAKE&&!wl)keepAwake(true);});
+
+/* =====================  OVERLAY  ===================== */
+async function runOverlay(){
+  D.documentElement.classList.add('overlay');
+  var app=$('#app');app.innerHTML='<div id="pvStage" style="position:fixed;inset:2% 2% 0 2%"></div>';
+  var cfg=null,base=Q.get('r')||'';
+  if(/^#d=/.test(location.hash)){try{cfg=JSON.parse(unb64u(location.hash.slice(3)));}catch(e){}}
+  else if(Q.get('o')){
+    var rb=strip(base||location.origin);
+    for(var tries=0;!cfg;tries++){
+      try{cfg=await fetchJSON(rb+'/api/config/'+encodeURIComponent(Q.get('o')),{cache:'no-store'},8000);base=rb;}
+      catch(e){await new Promise(function(r){setTimeout(r,Math.min(1500*(tries+1),10000));});}
+    }
+  }
+  cfg=norm(cfg);if(!base)base=cfg.relay||'';
+  var bg=Q.get('bg')||cfg.bg;
+  var map={green:'#00ff00',blue:'#0000ff',magenta:'#ff00ff'};
+  if(bg&&bg!=='transparent'){var col=map[bg]||(/^[0-9a-f]{3,8}$/i.test(bg)?'#'+bg:'');if(col){D.documentElement.style.setProperty('background',col,'important');D.body.style.setProperty('background',col,'important');}}
+  if(Q.get('scale'))cfg.scale=clamp(Number(Q.get('scale'))||100,20,300);
+  var av=createAvatar($('#pvStage'));av.setConfig(cfg);
+  keepAwake(true);
+  var rt={sp:false,dm:false,cm:false,ce:''},src=Q.get('src');
+  var useRelay=base&&cfg.room&&src!=='mic'&&(src==='relay'||cfg.source==='discord'||cfg.publish);
+  if(useRelay){
+    RelayClient(base,cfg.room,{msg:function(m){
+      if(m.t==='state'){rt.sp=!!m.speaking;rt.dm=!!m.muted;}
+      else if(m.t==='ctl'){if(typeof m.muted==='boolean')rt.cm=m.muted;if(typeof m.expr==='string')rt.ce=m.expr;}
+    },close:function(){rt.sp=false;}});
+    (function loop(now){requestAnimationFrame(loop);var mu=rt.cm||rt.dm,sp=!mu&&rt.sp;av.setInput(sp,mu,sp?.55+.25*Math.sin(now/110):0,rt.ce);})(0);
+  }else{
+    var mic=createMic(),gate=createGate(),sp=false,lv=0;
+    mic.setGain(cfg.gain/100);
+    try{await mic.start(cfg.micId);}catch(e){}
+    ticker(function(){var l=mic.read();lv=l;sp=gate.update(l,cfg.threshold,cfg.hang,performance.now());},50);
+    (function loop(){requestAnimationFrame(loop);av.setInput(sp,false,clamp((lv-cfg.threshold)/(1-cfg.threshold),0,1),'');})();
+  }
+}
+
+/* =====================  REMOTE (phone mute + expressions)  ===================== */
+function runRemote(){
+  var base=Q.get('r')||location.origin,room=Q.get('room')||'',muted=false,live=false,cur='',ex=[];
+  try{if(Q.get('x'))ex=JSON.parse(unb64u(Q.get('x')));}catch(e){}
+  $('#app').innerHTML='<div id="remote"><div><button class="big" id="rb">mute</button><div class="rx" id="rx"></div><p id="rs">connecting\u2026</p></div></div>';
+  var rb=$('#rb'),rs=$('#rs'),rx=$('#rx');
+  function buzz(){try{if(navigator.vibrate)navigator.vibrate(18);}catch(e){}}
+  function paint(){
+    rb.textContent=muted?'unmute':'mute';rb.className='big'+(muted?' muted':'');
+    rs.textContent=live?(muted?'your pngtuber is muted':'your pngtuber is live'):'connecting\u2026';
+    rx.innerHTML=ex.map(function(e){return '<button class="rxb'+(cur===e.id?' on':'')+'" data-id="'+esc(e.id)+'">'+esc(e.name)+'</button>';}).join('');
+    $$('.rxb',rx).forEach(function(b){b.onclick=function(){cur=(cur===b.dataset.id?'':b.dataset.id);c.send({t:'ctl',expr:cur});buzz();paint();};});
+  }
+  var c=RelayClient(base,room,{open:function(){live=true;paint();},close:function(){live=false;paint();},msg:function(m){if(m.t==='ctl'){if(typeof m.muted==='boolean')muted=m.muted;if(typeof m.expr==='string')cur=m.expr;paint();}}});
+  rb.onclick=function(){muted=!muted;c.send({t:'ctl',muted:muted});buzz();paint();};
+  keepAwake(true);paint();
+}
+
+/* =====================  EDITOR  ===================== */
+var SLOTS=[{k:'idle',sub:'not speaking'},{k:'speaking',sub:'voice detected'},{k:'muted',sub:'prevents speaking'}];
+async function runEditor(){
+  await Store.open();
+  var cfg=norm(await Store.get('project'));
+  if(!cfg.room){cfg.room=rid(16);}
+  var saveT;function save(){clearTimeout(saveT);saveT=setTimeout(function(){Store.set('project',cfg);},200);}
+  save();
+  var R={base:'',info:null,client:null,live:false,status:{}};
+  var rt={speaking:false,lv:0,raw:0,muted:false,dSp:false,dMu:false,expr:'',ptt:false,micErr:null};
+  var mic=createMic(),gate=createGate();
+
+  /* ---- shell ---- */
+  var seen=false;try{seen=localStorage.getItem('pl.seen')==='1';}catch(e){}
+  $('#app').innerHTML=
+   '<section id="landing" hidden>'+LOGO+'<p class="tagline">your PNGTuber, all available for your devices</p><button class="btn-go" id="go">get started</button><p class="skip">if you already know how this works, <button id="skipBtn">click here</button> to skip</p></section>'+
+   '<main id="editor" hidden><div class="ed-grid">'+
+     '<header class="brand">'+LOGO+'<span class="tag">— create your PNGTuber</span></header>'+
+     '<div id="slots"></div>'+
+     '<div class="col-right">'+
+       '<div class="meter" id="meter" title="drag the dot to set mic sensitivity"><div class="track"><div class="seg g"><i></i></div><div class="seg a"><i></i></div><div class="seg r"><i></i></div></div><button class="dot" id="dot" aria-label="mic sensitivity"></button></div>'+
+       '<section class="preview"><div class="pv-head"><h3>preview</h3><div class="pv-tools"><span class="pill" id="srcPill"></span><button class="ibtn" id="muteBtn" aria-label="mute (M)" title="mute (M)"></button><button class="ibtn" id="stageBtn" aria-label="stage mode" title="stage mode (full screen)">'+ICON.stage+'</button><button class="ibtn" id="tuneBtn" aria-label="settings" title="settings">'+ICON.tune+'</button></div></div>'+
+         '<div id="pvStage"></div><div class="pv-empty" id="pvEmpty">drop in an idle image and your pngtuber shows up here</div>'+
+         '<button class="mic-chip" id="micChip" hidden></button><div class="pv-hint" id="pvHint" hidden></div></section>'+
+       '<div class="actions"><button class="btn-big pink" id="saveLink">save link for livestreams.</button><button class="btn-big plum" id="dcBtn">authorize on discord</button></div>'+
+     '<div class="exprs" id="exprs"></div></div></div></main>';
+  var av=createAvatar($('#pvStage'));var avs=[av];function setAll(){avs.forEach(function(a){a.setConfig(cfg);});}setAll();
+
+  /* ---- landing / walkthrough ---- */
+  function showEditor(){$('#landing').hidden=true;$('#editor').hidden=false;try{localStorage.setItem('pl.seen','1');}catch(e){}}
+  if(seen||Q.has('skip')||/access_token=/.test(location.hash)){showEditor();}else{$('#landing').hidden=false;}
+  $('#skipBtn').onclick=showEditor;
+  $('#go').onclick=function(){showEditor();tour(0);};
+  var TOUR=[
+   ['drop in your images','Add an idle, speaking and muted image. Optional alternates give you blinking and mouth-flap. Transparent PNGs work best; animated GIFs are kept as-is.'],
+   ['pick your voice','Use your mic on any device, or connect Discord. Discord goes through the pnglive relay, so it works the same on desktop and mobile with no desktop client.'],
+   ['paste the link into your stream','Tap "save link for livestreams". Add it as a browser source in OBS or Streamlabs Desktop, or as a URL layer in Streamlabs Mobile.']];
+  function tour(i){
+    var m=D.createElement('div');m.className='scrim';
+    m.innerHTML='<div class="card"><button class="x" aria-label="close">'+ICON.x+'</button><h3>'+TOUR[i][0]+'</h3><p class="sub">'+TOUR[i][1]+'</p><div class="steps">'+TOUR.map(function(_,j){return '<i class="'+(j<=i?'on':'')+'"></i>';}).join('')+'</div><div style="margin-top:18px"><button class="btn pink" id="tn">'+(i<2?'next':'got it')+'</button></div></div>';
+    D.body.appendChild(m);
+    function close(){m.remove();}
+    $('.x',m).onclick=close;$('#tn',m).onclick=function(){close();if(i<2)tour(i+1);};
+  }
+
+  /* ---- slots ---- */
+  var fileIn=$('#file'),pick={k:null,alt:false};
+  function buildSlots(){
+    var host=$('#slots');host.innerHTML='';
+    SLOTS.forEach(function(s){
+      var el=D.createElement('div');el.className='slot';el.dataset.k=s.k;
+      el.innerHTML='<button class="drop" type="button" aria-label="upload '+s.k+' image"><span class="plus">'+ICON.plus+'</span><img alt="" hidden></button>'+
+       '<div class="si"><div><h2>'+s.k+'</h2><p>'+s.sub+'</p></div><div class="sb"><div class="row"><button class="btn pink alt" type="button" title="'+(s.k==='speaking'?'flaps between the two images while you talk':'blinks now and then')+'">alternate image</button><span class="altchip" hidden><img alt=""><button type="button" aria-label="remove alternate image">'+ICON.x+'</button></span></div><button class="btn coral del" type="button">delete image</button></div></div>';
+      host.appendChild(el);
+      var drop=$('.drop',el);
+      drop.onclick=function(){choose(s.k,false);};
+      ['dragenter','dragover'].forEach(function(ev){drop.addEventListener(ev,function(e){e.preventDefault();drop.classList.add('over');});});
+      ['dragleave','drop'].forEach(function(ev){drop.addEventListener(ev,function(e){e.preventDefault();drop.classList.remove('over');});});
+      drop.addEventListener('drop',function(e){var f=e.dataTransfer&&e.dataTransfer.files&&e.dataTransfer.files[0];if(f)setImage(s.k,false,f);});
+      $('.alt',el).onclick=function(){if(!cfg.images[s.k]){toast('add the main '+s.k+' image first');return;}choose(s.k,true);};
+      $('.altchip button',el).onclick=function(){cfg.alts[s.k]='';changed();};
+      $('.del',el).onclick=function(){cfg.images[s.k]='';cfg.alts[s.k]='';changed();};
+    });
+  }
+  function choose(k,alt){pick={k:k,alt:alt};fileIn.value='';fileIn.click();}
+  fileIn.onchange=function(){var f=fileIn.files&&fileIn.files[0];if(f)setImage(pick.k,pick.alt,f);};
+  async function setImage(k,alt,f){
+    try{var u=await processFile(f,1024);(alt?cfg.alts:cfg.images)[k]=u;changed();}
+    catch(e){toast("couldn't read that image");}
+  }
+  function changed(){save();paintSlots();setAll();paintExprs();}
+  function paintSlots(){
+    SLOTS.forEach(function(s){
+      var el=$('.slot[data-k="'+s.k+'"]'),im=$('.drop img',el),has=!!cfg.images[s.k];
+      el.classList.toggle('has',has);im.hidden=!has;if(has)im.src=cfg.images[s.k];
+      var chip=$('.altchip',el);chip.hidden=!cfg.alts[s.k];if(cfg.alts[s.k])$('img',chip).src=cfg.alts[s.k];
+      $('.alt',el).disabled=false;
+    });
+    $('#pvEmpty').hidden=!!(cfg.images.idle||cfg.images.speaking||cfg.images.muted);
+  }
+  buildSlots();paintSlots();
+
+  /* ---- mute ---- */
+  function paintMute(){var b=$('#muteBtn');b.innerHTML=rt.muted?ICON.micoff:ICON.mic;b.classList.toggle('on',rt.muted);}
+  function buzz(ms){if(cfg.haptics&&navigator.vibrate){try{navigator.vibrate(ms);}catch(e){}}}
+  function toggleMute(){rt.muted=!rt.muted;paintMute();buzz(20);if(R.client)R.client.send({t:'ctl',muted:rt.muted});}
+  $('#muteBtn').onclick=toggleMute;paintMute();
+  function typing(){return /INPUT|SELECT|TEXTAREA/.test((D.activeElement||{}).tagName||'');}
+  D.addEventListener('keydown',function(e){
+    var live=!$('#editor').hidden&&!typing()&&!e.ctrlKey&&!e.metaKey&&!e.altKey;
+    if(live&&e.key&&e.key.toLowerCase()==='m'){toggleMute();}
+    else if(live&&/^[1-9]$/.test(e.key||'')&&cfg.expr[Number(e.key)-1]){setExpr(cfg.expr[Number(e.key)-1].id);}
+    else if(live&&e.code==='Space'&&cfg.source==='ptt'){e.preventDefault();rt.ptt=true;}
+    if(e.key==='Escape'){closeDrawer();var s=$('.scrim');if(s)s.remove();if(stageClose)stageClose();}
+  });
+  D.addEventListener('keyup',function(e){if(e.code==='Space')rt.ptt=false;});
+
+  /* ---- mic ---- */
+  function micInfo(e){
+    var n=(e&&e.name)||'',ua=navigator.userAgent||'',inapp=/FBAN|FBAV|Instagram|TikTok|Snapchat|Line\/|Discord|Twitter|; wv\)/i.test(ua);
+    if(n==='InsecureContext')return['mic needs https','Phones only allow a microphone on secure pages, and this page is on '+location.protocol+'//'+location.host+'. Host it on https (Vercel and GitHub Pages both work) or switch to Discord or push-to-talk.'];
+    if(n==='Unsupported')return[inapp?'this in-app browser blocks the mic':'this browser can\u2019t reach a mic',inapp?'You\u2019re in an in-app browser (Discord, Instagram, TikTok\u2026). They don\u2019t pass the microphone to web pages. Open the link in Chrome or Safari.':'This browser doesn\u2019t give web pages a microphone. Try Chrome or Safari, or use Discord or push-to-talk.'];
+    if(n==='NotAllowedError'||n==='SecurityError')return['mic permission is blocked','Allow the microphone for this site: tap the lock or settings icon in the address bar, set Microphone to Allow, then try again. On iPhone use the aA menu \u2192 Website Settings \u2192 Microphone.'+(inapp?' You\u2019re in an in-app browser, which may never ask. Open it in Chrome or Safari.':'')];
+    if(n==='NotFoundError'||n==='DevicesNotFoundError'||n==='OverconstrainedError')return['no microphone found','This device didn\u2019t report a microphone. Check that one is connected and not disabled, then try again.'];
+    if(n==='NotReadableError'||n==='TrackStartError'||n==='AbortError')return['your mic is busy','Phones usually let only one app use the mic at a time. If you\u2019re in a Discord call or streaming from another app, the browser can\u2019t get it. Use the Discord source (the bot hears the call, not your phone) or push-to-talk.'];
+    return['couldn\u2019t start the mic',String((e&&e.message)||'Unknown error')+'. Try Discord or push-to-talk instead.'];
+  }
+  function modal(html){var m=D.createElement('div');m.className='scrim';m.innerHTML='<div class="card"><button class="x" aria-label="close">'+ICON.x+'</button>'+html+'</div>';D.body.appendChild(m);$('.x',m).onclick=function(){m.remove();};return m;}
+  function micHelp(e){
+    var inf=micInfo(e);
+    var m=modal('<h3>'+inf[0]+'</h3><p class="sub">'+inf[1]+'</p><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn pink" id="mhRetry">try again</button><button class="btn pink" id="mhPtt">use push-to-talk</button><button class="btn pink" id="mhDc">use discord</button></div>');
+    $('#mhRetry',m).onclick=function(){m.remove();startMic();};
+    $('#mhPtt',m).onclick=function(){m.remove();cfg.source='ptt';save();paintSrc();syncSettings();toast('hold the preview (or space) to talk');};
+    $('#mhDc',m).onclick=function(){m.remove();if(R.info&&R.info.discord){cfg.source='discord';save();paintSrc();syncSettings();$('#dcBtn').onclick();}else{openDrawer('discord');toast('discord needs a relay, see settings');}};
+  }
+  async function startMic(quiet){
+    try{await mic.start(cfg.micId);mic.setGain(cfg.gain/100);rt.micErr=null;paintChip();fillDevices();}
+    catch(e){rt.micErr=e;paintChip();if(!quiet)micHelp(e);}
+  }
+  function paintChip(){
+    var c=$('#micChip');c.hidden=!(cfg.source==='mic'&&!mic.isActive());
+    c.innerHTML=ICON.mic+(rt.micErr?'mic problem \u00b7 tap for help':'tap to enable mic');
+  }
+  function paintHint(){var h=$('#pvHint');h.hidden=cfg.source!=='ptt';h.textContent='hold the preview or space to talk';}
+  function paintSrc(){paintChip();paintPill();paintHint();D.body.classList.toggle('ptt',cfg.source==='ptt');}
+  $('#micChip').onclick=function(){if(rt.micErr&&rt.micErr.name==='InsecureContext')micHelp(rt.micErr);else startMic();};
+  if(window.isSecureContext===false&&!(navigator.mediaDevices&&navigator.mediaDevices.getUserMedia))rt.micErr={name:'InsecureContext'};
+  function bindPtt(el){
+    el.addEventListener('pointerdown',function(e){if(cfg.source!=='ptt'||(e.target.closest&&e.target.closest('button')))return;rt.ptt=true;});
+    ['pointerup','pointercancel','pointerleave'].forEach(function(ev){el.addEventListener(ev,function(){rt.ptt=false;});});
+  }
+  bindPtt($('.preview'));
+  async function fillDevices(){
+    var sel=$('#micSel');if(!sel||!navigator.mediaDevices||!navigator.mediaDevices.enumerateDevices)return;
+    try{var ds=(await navigator.mediaDevices.enumerateDevices()).filter(function(d){return d.kind==='audioinput';});
+      sel.innerHTML='<option value="">default microphone</option>'+ds.map(function(d,i){return '<option value="'+esc(d.deviceId)+'"'+(d.deviceId===cfg.micId?' selected':'')+'>'+esc(d.label||('microphone '+(i+1)))+'</option>';}).join('');}catch(e){}
+  }
+  try{if(navigator.permissions&&navigator.permissions.query){navigator.permissions.query({name:'microphone'}).then(function(p){if(p.state==='granted'&&cfg.source==='mic')startMic(true);});}}catch(e){}
+  paintSrc();
+
+  /* ---- meter ---- */
+  var meter=$('#meter'),dot=$('#dot'),fills=$$('.seg i',meter),bounds=[[0,.33],[.33,.75],[.75,1]];
+  function paintDot(){dot.style.left=(cfg.threshold*100)+'%';}
+  function paintMeter(l){fills.forEach(function(f,i){f.style.width=(clamp((l-bounds[i][0])/(bounds[i][1]-bounds[i][0]),0,1)*100)+'%';});dot.classList.toggle('hot',rt.speaking);}
+  function setTh(ev){var r=meter.getBoundingClientRect();cfg.threshold=clamp((ev.clientX-r.left)/r.width,.02,.95);paintDot();save();syncSettings();}
+  dot.addEventListener('pointerdown',function(e){e.preventDefault();dot.setPointerCapture(e.pointerId);dot.onpointermove=setTh;});
+  dot.addEventListener('pointerup',function(e){dot.onpointermove=null;try{dot.releasePointerCapture(e.pointerId);}catch(x){}});
+  meter.addEventListener('pointerdown',function(e){if(e.target!==dot)setTh(e);});
+  paintDot();
+
+  /* ---- voice loop (worker-driven, survives background tabs) ---- */
+  var lastPub='',lastPubT=0,mLevel=0;
+  ticker(function(){
+    var now=performance.now(),sp,lvn;
+    if(cfg.source==='discord'){sp=rt.dSp;lvn=sp?.6:0;rt.raw=sp?.55:0;}
+    else if(cfg.source==='ptt'){sp=rt.ptt;lvn=sp?.6:0;rt.raw=sp?.55:0;}
+    else{var l=mic.read();rt.raw=l;sp=gate.update(l,cfg.threshold,cfg.hang,now);lvn=clamp((l-cfg.threshold)/(1-cfg.threshold),0,1);}
+    var mu=rt.muted||(cfg.source==='discord'&&rt.dMu);if(mu)sp=false;
+    rt.speaking=sp;rt.lv=lvn;rt.mutedEff=mu;
+    if(R.client&&R.live&&cfg.publish&&cfg.source!=='discord'){
+      var key=(sp?1:0)+''+(mu?1:0);
+      if(key!==lastPub||now-lastPubT>3000){lastPub=key;lastPubT=now;R.client.send({t:'state',speaking:sp,muted:mu});}
+    }
+  },40);
+  (function render(){
+    requestAnimationFrame(render);
+    var sp=rt.speaking,mu=!!rt.mutedEff;
+    avs.forEach(function(a){a.setInput(sp,mu,rt.lv,rt.expr);});
+    mLevel+=(rt.raw-mLevel)*.5;paintMeter(mLevel);
+  })();
+
+  /* ---- relay discovery + connection ---- */
+  async function discover(){
+    R.base='';R.info=null;
+    var c=[Q.get('r'),cfg.relay];if(/^https?:$/.test(location.protocol))c.push(location.origin);
+    for(var i=0;i<c.length;i++){
+      if(!c[i])continue;var b=strip(c[i]);
+      try{var j=await fetchJSON(b+'/api/info',{cache:'no-store'},4000);if(j&&j.pnglive){R.base=b;R.info=j;break;}}catch(e){}
+    }
+    connectRelay();paintDiscord();syncSettings();
+  }
+  function connectRelay(){
+    if(R.client){R.client.close();R.client=null;}R.live=false;
+    if(!R.base)return;
+    R.client=RelayClient(R.base,cfg.room,{
+      open:function(){R.live=true;paintDiscord();},
+      close:function(){R.live=false;rt.dSp=false;paintDiscord();},
+      msg:function(m){
+        if(m.t==='state'){if(cfg.source==='discord'){rt.dSp=!!m.speaking;rt.dMu=!!m.muted;}}
+        else if(m.t==='ctl'){if(typeof m.muted==='boolean'){rt.muted=m.muted;paintMute();}if(typeof m.expr==='string'){rt.expr=m.expr;paintExprs();}}
+        else if(m.t==='status'){R.status=m;paintDiscord();}
+      }});
+  }
+
+  /* ---- discord ---- */
+  function paintPill(){
+    var p=$('#srcPill');
+    p.textContent=cfg.source==='discord'?(R.live?'discord · live':'discord · offline'):(cfg.source==='ptt'?'push-to-talk':'mic');
+  }
+  function paintDiscord(){
+    paintPill();
+    var b=$('#dcBtn');
+    if(cfg.discord&&cfg.discord.name){b.textContent='@'+cfg.discord.name;b.classList.add('linked');}
+    else{b.textContent='authorize on discord';b.classList.remove('linked');}
+    var chips=$('#dcChips');if(chips){
+      var s=R.status||{};
+      chips.innerHTML=
+        '<span class="chip '+(R.live?'ok':'')+'">relay '+(R.live?'connected':(R.base?'offline':'not set'))+'</span>'+
+        '<span class="chip '+(s.bot?'ok':'')+'">bot '+(s.bot?'online':'offline')+'</span>'+
+        '<span class="chip '+(s.linked?'ok':'')+'">account '+(s.linked?'linked':'not linked')+'</span>'+
+        '<span class="chip '+(s.voice?'ok':'')+'">'+(s.voice?'in a voice channel':'not in voice')+'</span>';
+      var inv=$('#dcInvite');if(inv){if(R.info&&R.info.invite){inv.href=R.info.invite;inv.hidden=false;}else inv.hidden=true;}
+      var u=$('#dcUser');if(u)u.textContent=cfg.discord&&cfg.discord.name?('linked as @'+cfg.discord.name):'no discord account linked yet';
+      var ul=$('#dcUnlink');if(ul)ul.hidden=!(cfg.discord&&cfg.discord.name);
+    }
+  }
+  function authUrl(){
+    var redirect=location.origin+location.pathname;
+    return 'https://discord.com/oauth2/authorize?response_type=token&client_id='+encodeURIComponent(R.info.clientId)+'&scope=identify&redirect_uri='+encodeURIComponent(redirect)+'&state='+encodeURIComponent(cfg.room);
+  }
+  $('#dcBtn').onclick=async function(){
+    if(!R.info||!R.info.discord||!R.info.clientId){openDrawer('discord');toast('connect a pnglive relay with a Discord bot first');return;}
+    if(cfg.discord&&cfg.discord.name){openDrawer('discord');return;}
+    await Store.set('project',cfg);location.href=authUrl();
+  };
+  async function handleOAuth(){
+    if(!/access_token=/.test(location.hash))return;
+    var p=new URLSearchParams(location.hash.slice(1)),tok=p.get('access_token'),state=p.get('state');
+    history.replaceState(null,'',location.pathname+location.search);
+    if(!tok||state!==cfg.room){toast('discord sign-in didn’t match this project');return;}
+    if(!R.base){toast('relay not reachable — set its URL in settings');return;}
+    try{
+      var j=await fetchJSON(R.base+'/api/link',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({room:cfg.room,token:tok})},10000);
+      cfg.discord={id:j.userId,name:j.name};cfg.source='discord';save();syncSettings();paintDiscord();paintChip();
+      toast('linked. add the bot to your server, then join a voice channel');openDrawer('discord');
+    }catch(e){toast('couldn’t link your discord account');}
+  }
+
+  /* ---- drawer ---- */
+  var drawerEl=null;
+  function closeDrawer(){if(drawerEl){drawerEl.remove();drawerEl=null;}}
+  function openDrawer(focus){
+    closeDrawer();
+    var w=D.createElement('div');w.className='drawer-wrap';drawerEl=w;
+    w.innerHTML='<aside class="drawer" role="dialog" aria-label="settings"><div style="display:flex;justify-content:space-between;align-items:center"><h3>settings</h3><button class="ibtn" id="drClose" aria-label="close">'+ICON.x+'</button></div>'+
+    '<h4>voice</h4><div class="seg2" id="srcSeg"><button data-v="mic">microphone</button><button data-v="discord">discord</button><button data-v="ptt">push-to-talk</button></div>'+
+    '<label class="row"><span>microphone</span><select id="micSel"><option value="">default microphone</option></select></label>'+
+    '<label class="row"><span>sensitivity</span><input type="range" id="thr" min="2" max="95"><output id="thrO"></output></label>'+
+    '<label class="row"><span>mic boost</span><input type="range" id="gain" min="50" max="500" step="10"><output id="gainO"></output></label>'+
+    '<label class="row"><span>hold after talking</span><input type="range" id="hang" min="0" max="800" step="10"><output id="hangO"></output></label>'+
+    '<label class="chk"><input type="checkbox" id="pub"><span>Send my mic to my overlay through the relay. Use this when the overlay runs somewhere that can’t use a mic (OBS, Streamlabs Mobile). Keep this tab open.</span></label>'+
+    '<h4>motion</h4>'+
+    '<label class="row"><span>while talking</span><select id="motion"><option value="bounce">bounce</option><option value="shake">shake</option><option value="pulse">pulse</option><option value="squash">squash &amp; stretch</option><option value="float">float</option><option value="none">none</option></select></label>'+
+    '<label class="row"><span>strength</span><input type="range" id="inten" min="0" max="100"><output id="intenO"></output></label>'+
+    '<label class="row"><span>size</span><input type="range" id="scale" min="40" max="140"><output id="scaleO"></output></label>'+
+    '<label class="chk"><input type="checkbox" id="breathe"><span>idle breathing</span></label>'+
+    '<label class="chk"><input type="checkbox" id="flip"><span>flip horizontally</span></label>'+
+    '<label class="row"><span>glow</span><input type="checkbox" id="glowOn" style="flex:none;width:18px;height:18px;accent-color:var(--pink)"><input type="color" id="glow"></label>'+
+    '<label class="row"><span>fall asleep after</span><select id="sleepAfter"><option value="0">never</option><option value="30">30 seconds</option><option value="60">1 minute</option><option value="180">3 minutes</option><option value="300">5 minutes</option><option value="600">10 minutes</option></select></label>'+
+    '<p class="note">Needs an expression named \u201csleep\u201d. Add one under the preview.</p>'+
+    '<label class="row"><span>name tag</span><input type="text" id="nameTag" maxlength="28" placeholder="shown under your pngtuber" autocomplete="off"></label>'+
+    '<h4>phone</h4>'+
+    '<label class="chk"><input type="checkbox" id="wake"><span>keep the screen awake while pnglive is open</span></label>'+
+    '<label class="chk"><input type="checkbox" id="haptics"><span>vibrate on mute and expression taps</span></label>'+
+    '<h4 id="dcHead">discord</h4><p class="note" id="dcUser"></p><div class="chips" id="dcChips"></div>'+
+    '<label class="row"><span>relay URL</span><input type="text" id="relayUrl" placeholder="auto (same site)" autocomplete="off" autocapitalize="off" spellcheck="false"></label>'+
+    '<div><button class="btn pink" id="dcAuth">authorize on discord</button><a class="btn pink" id="dcInvite" target="_blank" rel="noopener" style="display:inline-flex;align-items:center;text-decoration:none" hidden>add bot to server</a><button class="btn coral" id="dcUnlink" hidden>unlink</button></div>'+
+    '<p class="note">The relay is a small server that joins your voice channel as a bot and reports who is speaking. That’s what lets Discord work on phones too. See README.</p>'+
+    '<h4>project</h4><div><button class="btn pink" id="exp">export project</button><button class="btn pink" id="imp">import project</button></div>'+
+    '<p class="note">Everything is stored in this browser. Export a file to move it elsewhere.</p></aside>';
+    D.body.appendChild(w);
+    w.addEventListener('pointerdown',function(e){if(e.target===w)closeDrawer();});
+    $('#drClose',w).onclick=closeDrawer;
+    wireDrawer(w);syncSettings();fillDevices();paintDiscord();
+    if(focus==='discord'){var h=$('#dcHead',w);if(h)h.scrollIntoView();}
+  }
+  function wireDrawer(w){
+    $$('#srcSeg button',w).forEach(function(b){b.onclick=function(){cfg.source=b.dataset.v;save();syncSettings();paintSrc();if(cfg.source==='mic'&&!mic.isActive())startMic();};});
+    $('#micSel',w).onchange=async function(e){cfg.micId=e.target.value;save();if(mic.isActive())await startMic();};
+    function rng(id,key,scale,fmt){var el=$('#'+id,w);el.oninput=function(){cfg[key]=Number(el.value)/scale;save();if(key==='threshold')paintDot();setAll();syncSettings();};}
+    rng('gain','gain',1);rng('thr','threshold',100);rng('hang','hang',1);rng('inten','intensity',1);rng('scale','scale',1);
+    $('#motion',w).onchange=function(e){cfg.motion=e.target.value;save();setAll();};
+    $('#breathe',w).onchange=function(e){cfg.breathe=e.target.checked;save();setAll();};
+    $('#flip',w).onchange=function(e){cfg.flip=e.target.checked;save();setAll();};
+    $('#pub',w).onchange=function(e){
+      if(e.target.checked&&!R.base){e.target.checked=false;toast('connect a relay first');return;}
+      cfg.publish=e.target.checked;save();};
+    $('#relayUrl',w).onchange=function(e){cfg.relay=strip(e.target.value.trim());save();discover();};
+    $('#dcAuth',w).onclick=function(){$('#dcBtn').onclick();};
+    $('#dcUnlink',w).onclick=async function(){
+      try{if(R.base)await fetchJSON(R.base+'/api/unlink',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({room:cfg.room})},6000);}catch(e){}
+      cfg.discord=null;if(cfg.source==='discord')cfg.source='mic';save();syncSettings();paintDiscord();paintChip();};
+    $('#gain',w).addEventListener('input',function(){mic.setGain(cfg.gain/100);});
+    $('#glowOn',w).onchange=function(e){cfg.glowOn=e.target.checked;save();setAll();};
+    $('#glow',w).oninput=function(e){cfg.glow=e.target.value;save();setAll();};
+    $('#sleepAfter',w).onchange=function(e){cfg.sleepAfter=Number(e.target.value);save();setAll();};
+    $('#nameTag',w).oninput=function(e){cfg.nameTag=e.target.value;save();setAll();};
+    $('#wake',w).onchange=function(e){cfg.wake=e.target.checked;save();keepAwake(cfg.wake);};
+    $('#haptics',w).onchange=function(e){cfg.haptics=e.target.checked;save();buzz(30);};
+    $('#exp',w).onclick=exportProject;$('#imp',w).onclick=importProject;
+  }
+  function syncSettings(){
+    if(!drawerEl)return;var w=drawerEl;
+    $$('#srcSeg button',w).forEach(function(b){b.classList.toggle('on',b.dataset.v===cfg.source);});
+    $('#thr',w).value=Math.round(cfg.threshold*100);$('#thrO',w).textContent=Math.round(cfg.threshold*100)+'%';
+    $('#hang',w).value=cfg.hang;$('#hangO',w).textContent=cfg.hang+'ms';
+    $('#inten',w).value=cfg.intensity;$('#intenO',w).textContent=cfg.intensity+'%';
+    $('#scale',w).value=cfg.scale;$('#scaleO',w).textContent=cfg.scale+'%';
+    $('#motion',w).value=cfg.motion;$('#breathe',w).checked=cfg.breathe;$('#flip',w).checked=cfg.flip;$('#pub',w).checked=cfg.publish;
+    $('#relayUrl',w).value=cfg.relay||'';
+    $('#gain',w).value=cfg.gain;$('#gainO',w).textContent=cfg.gain+'%';
+    $('#glowOn',w).checked=cfg.glowOn;$('#glow',w).value=cfg.glow;$('#sleepAfter',w).value=String(cfg.sleepAfter);
+    $('#nameTag',w).value=cfg.nameTag;$('#wake',w).checked=cfg.wake;$('#haptics',w).checked=cfg.haptics;
+  }
+  $('#tuneBtn').onclick=function(){openDrawer();};
+
+  /* ---- project export / import ---- */
+  function exportProject(){
+    var o=JSON.parse(JSON.stringify(cfg));delete o.room;delete o.discord;
+    var a=D.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(o)],{type:'application/json'}));a.download='pnglive-project.json';D.body.appendChild(a);a.click();a.remove();
+  }
+  function importProject(){
+    var i=D.createElement('input');i.type='file';i.accept='.json,application/json';
+    i.onchange=async function(){try{var j=JSON.parse(await i.files[0].text());var n=norm(j);n.room=cfg.room;n.discord=cfg.discord;n.relay=cfg.relay;cfg=n;save();paintSlots();setAll();syncSettings();paintDot();toast('project imported');}catch(e){toast('that file isn’t a pnglive project');}};
+    i.click();
+  }
+
+  /* ---- share link ---- */
+  function shareCfg(c){
+    var o={v:1,room:cfg.room,relay:R.base||cfg.relay||'',images:c.images,alts:c.alts,expr:c.expr,sleepAfter:cfg.sleepAfter,glowOn:cfg.glowOn,glow:cfg.glow,nameTag:cfg.nameTag,gain:cfg.gain,motion:cfg.motion,intensity:cfg.intensity,scale:cfg.scale,flip:cfg.flip,breathe:cfg.breathe,threshold:cfg.threshold,hang:cfg.hang,source:cfg.source,publish:cfg.publish,bg:cfg.bg,micId:''};
+    return o;
+  }
+  async function makeLink(){
+    var page=location.origin+location.pathname,out={kind:'portable',base:'',size:0};
+    if(R.base){
+      try{
+        var big=await shrinkAll(cfg,512,.85),j=await fetchJSON(R.base+'/api/config',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(shareCfg(big))},20000);
+        out.kind='short';out.base=page+'?o='+j.id+(R.base!==strip(location.origin)?'&r='+encodeURIComponent(R.base):'');out.size=out.base.length;return out;
+      }catch(e){}
+    }
+    var small=await shrinkAll(cfg,cfg.linkSize,.8),d=b64u(asciiJSON(shareCfg(small)));
+    out.base=page+'#d='+d;out.size=out.base.length;return out;
+  }
+  function withBg(l){
+    if(cfg.bg==='transparent')return l.base;
+    var b=l.base,hash='',i=b.indexOf('#');if(i>-1){hash=b.slice(i);b=b.slice(0,i);}
+    return b+(b.indexOf('?')>-1?'&':'?')+'bg='+cfg.bg+hash;
+  }
+  $('#saveLink').onclick=async function(){
+    if(!(cfg.images.idle||cfg.images.speaking||cfg.images.muted)){toast('add at least one image first');return;}
+    var m=D.createElement('div');m.className='scrim';
+    m.innerHTML='<div class="card"><button class="x" aria-label="close">'+ICON.x+'</button><h3>your stream link</h3><p class="sub" id="lkSub">building your link…</p><div id="lkBody"></div></div>';
+    D.body.appendChild(m);$('.x',m).onclick=function(){m.remove();};
+    var l;try{l=await makeLink();}catch(e){$('#lkSub').textContent='couldn’t build the link. try smaller images.';return;}
+    $('#lkSub').textContent=l.kind==='short'?'short link, stored on your relay.':'portable link, no server needed. your images live inside the URL.';
+    var kb=Math.round(l.size/1024),relayLink=R.base?(location.origin+location.pathname+'?mode=remote&room='+cfg.room+(R.base!==strip(location.origin)?'&r='+encodeURIComponent(R.base):'')+(cfg.expr.length?'&x='+b64u(asciiJSON(cfg.expr.map(function(e){return{id:e.id,name:e.name};}))):'')):'';
+    var body=$('#lkBody');
+    body.innerHTML=
+      (location.protocol==='file:'?'<div class="warn">This page is open from a file, so the link only works on this computer. Host this file (Vercel, GitHub Pages, any static host) and make the link again.</div>':'')+
+      (l.kind==='portable'&&kb>40?'<div class="warn">This link is '+kb+' KB. Some apps choke on that. Lower “link detail” below or use a relay for a short link.</div>':'')+
+      '<div class="linkrow"><input id="lkIn" readonly><button class="btn pink" id="lkCopy">copy</button></div>'+
+      '<p class="meta" id="lkMeta"></p>'+
+      '<label class="field"><span>background</span><select id="lkBg"><option value="transparent">transparent</option><option value="green">chroma green</option><option value="blue">chroma blue</option><option value="magenta">chroma magenta</option></select></label>'+
+      (l.kind==='portable'?'<label class="field"><span>link detail</span><select id="lkSize"><option value="160">small</option><option value="256">medium</option><option value="384">large</option></select></label>':'')+
+      '<div class="how">'+
+       '<div><b>OBS / Streamlabs Desktop / TikTok LIVE Studio</b>Add a Browser source, paste the link, set the size to 1080×1080 or any shape you like. The avatar fits whatever size you give it.</div>'+
+       '<div><b>Streamlabs Mobile</b>Scenes → Layers → Add a custom item → Add a URL, then paste the link. If the layer shows a solid background instead of transparency, pick a chroma background above and key it out.</div>'+
+       (R.base?'<div><b>Phone remote (mute + expressions)</b>Open <span style="word-break:break-all">'+esc(relayLink)+'</span> on your phone to mute and unmute your pngtuber while you stream.</div>':'')+
+       '<div><b>Where does the voice come from?</b>'+(cfg.source==='discord'?'Discord, through your relay. Works the same on phone and desktop.':(cfg.publish?'Your mic or push-to-talk in this tab, sent to the overlay through the relay. Keep this tab open.':'The overlay uses its own mic. Browser sources in OBS can’t always do that, and phone apps can’t. Turn on “send my mic to my overlay” or use Discord in settings.'))+'</div>'+
+      '</div>';
+    var inp=$('#lkIn');
+    function paint(){inp.value=withBg(l);$('#lkMeta').textContent=(Math.max(1,Math.round(inp.value.length/1024)))+' KB · tap the box to select';}
+    paint();inp.onclick=function(){inp.select();};
+    $('#lkBg').value=cfg.bg;$('#lkBg').onchange=function(e){cfg.bg=e.target.value;save();paint();};
+    var sz=$('#lkSize');if(sz){sz.value=String(cfg.linkSize);sz.onchange=async function(e){cfg.linkSize=Number(e.target.value);save();l=await makeLink();paint();};}
+    $('#lkCopy').onclick=async function(){
+      try{await navigator.clipboard.writeText(inp.value);toast('link copied');}catch(e){inp.select();try{D.execCommand('copy');toast('link copied');}catch(x){toast('select the link and copy it');}}
+    };
+  };
+
+  /* ---- expressions ---- */
+  function setExpr(id){rt.expr=(rt.expr===id?'':id);paintExprs();buzz(15);if(R.client)R.client.send({t:'ctl',expr:rt.expr});}
+  function paintExprs(){
+    var h=$('#exprs');if(!h)return;
+    h.innerHTML=cfg.expr.map(function(e,i){return '<span class="cx'+(rt.expr===e.id?' on':'')+'"><button class="cxm" data-id="'+esc(e.id)+'">'+esc(e.name)+(i<9?' <kbd>'+(i+1)+'</kbd>':'')+'</button><button class="cxe" data-e="'+esc(e.id)+'" aria-label="edit '+esc(e.name)+'">'+ICON.edit+'</button></span>';}).join('')+(cfg.expr.length<9?'<button class="cx add" id="exAdd">+ expression</button>':'');
+    $$('.cxm',h).forEach(function(b){b.onclick=function(){setExpr(b.dataset.id);};});
+    $$('.cxe',h).forEach(function(b){b.onclick=function(){openExpr(b.dataset.e);};});
+    var a=$('#exAdd');if(a)a.onclick=function(){openExpr();};
+  }
+  function openExpr(id){
+    var ex=null;for(var i=0;i<cfg.expr.length;i++)if(cfg.expr[i].id===id)ex=cfg.expr[i];
+    var dr=ex?{id:ex.id,name:ex.name,image:ex.image,alt:ex.alt}:{id:rid(6),name:'',image:'',alt:''};
+    var m=modal('<h3>'+(ex?'edit expression':'new expression')+'</h3><p class="sub">Tap it (or press its number) to swap your pngtuber. It syncs to your overlay and phone remote. Name one \u201csleep\u201d and it shows by itself after you\u2019ve been quiet for a while.</p>'+
+      '<label class="field"><span>name</span><input id="exN" type="text" maxlength="20" placeholder="happy, angry, sleep\u2026" autocomplete="off" style="flex:1;min-width:0;height:42px;border-radius:10px;border:2px solid var(--plum);background:#12000b;color:#fff;padding:0 10px;font:inherit"></label>'+
+      '<div class="exrow"><button class="drop exd" id="exMain" type="button"><span class="plus">'+ICON.plus+'</span><img alt="" hidden></button><div><b>image</b></div><button class="drop exd" id="exAlt" type="button"><span class="plus">'+ICON.plus+'</span><img alt="" hidden></button><div><b>alternate</b><br><small>optional blink or mouth flap</small></div></div>'+
+      '<div style="margin-top:18px;display:flex;gap:8px"><button class="btn pink" id="exSave">save</button>'+(ex?'<button class="btn coral" id="exDel">delete</button>':'')+'</div>');
+    $('#exN',m).value=dr.name;
+    var fi=D.createElement('input');fi.type='file';fi.accept='image/*';var which='image';
+    function paintBox(btn,u){var im=$('img',btn);im.hidden=!u;if(u)im.src=u;$('.plus',btn).style.display=u?'none':'';}
+    paintBox($('#exMain',m),dr.image);paintBox($('#exAlt',m),dr.alt);
+    $('#exMain',m).onclick=function(){which='image';fi.value='';fi.click();};
+    $('#exAlt',m).onclick=function(){if(!dr.image){toast('add the main image first');return;}which='alt';fi.value='';fi.click();};
+    fi.onchange=async function(){var f=fi.files&&fi.files[0];if(!f)return;try{dr[which]=await processFile(f,1024);paintBox($(which==='image'?'#exMain':'#exAlt',m),dr[which]);}catch(e){toast("couldn't read that image");}};
+    $('#exSave',m).onclick=function(){
+      if(!dr.image){toast('add an image first');return;}
+      dr.name=($('#exN',m).value||'').trim()||('expression '+(cfg.expr.length+1));
+      var found=false;cfg.expr=cfg.expr.map(function(e){if(e.id===dr.id){found=true;return dr;}return e;});
+      if(!found)cfg.expr.push(dr);
+      m.remove();changed();
+    };
+    var del=$('#exDel',m);if(del)del.onclick=function(){cfg.expr=cfg.expr.filter(function(e){return e.id!==dr.id;});if(rt.expr===dr.id)rt.expr='';m.remove();changed();};
+  }
+
+  /* ---- stage mode (full screen avatar for screen capture) ---- */
+  var stageClose=null;
+  function openStage(){
+    if(stageClose)return;
+    var colors={green:'#00ff00',blue:'#0000ff',magenta:'#ff00ff'};
+    var w=D.createElement('div');w.className='stagefs';w.style.background=colors[cfg.bg]||'#00ff00';
+    w.innerHTML='<div class="sg"></div><button class="sx" aria-label="exit stage mode">'+ICON.x+'</button>';
+    D.body.appendChild(w);
+    var a=createAvatar($('.sg',w));a.setConfig(cfg);avs.push(a);bindPtt(w);
+    try{(w.requestFullscreen||w.webkitRequestFullscreen).call(w);}catch(e){}
+    stageClose=function(){avs=avs.filter(function(x){return x!==a;});a.destroy();w.remove();stageClose=null;try{if(D.fullscreenElement)D.exitFullscreen();}catch(e){}};
+    $('.sx',w).onclick=stageClose;
+    D.addEventListener('fullscreenchange',function f(){if(!D.fullscreenElement){D.removeEventListener('fullscreenchange',f);if(stageClose)stageClose();}});
+  }
+  $('#stageBtn').onclick=openStage;
+
+  /* ---- boot ---- */
+  paintExprs();paintHint();if(cfg.wake)keepAwake(true);
+  await discover();
+  await handleOAuth();
+  paintDiscord();
+}
+
+/* =====================  boot  ===================== */
+function loadFont(){var l=D.createElement('link');l.rel='stylesheet';l.href='https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,600;12..96,700;12..96,800&display=swap';D.head.appendChild(l);}
+if(MODE==='overlay')runOverlay();
+else if(MODE==='remote'){loadFont();runRemote();}
+else{loadFont();runEditor();}
+})();
+</script>
+</body>
+</html>
